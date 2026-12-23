@@ -1,0 +1,24 @@
+name: Backend CI
+
+on:
+  workflow_call:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+      - run: dotnet test BackendTemplate.slnx
+      - name: Check the Docker image
+        if: github.event_name == 'pull_request'
+        run: bash .github/build-image.sh
